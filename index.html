@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>corm — 회의실 예약 시스템</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">corm</span>
+    <span class="brand-sub">회의실 예약 시스템</span>
+  </div>
+  <div class="date-nav">
+    <button id="prevDayBtn" class="nav-btn" title="이전 날">‹</button>
+    <button id="todayBtn" class="nav-btn today-btn">오늘</button>
+    <input type="date" id="datePicker" class="date-picker" />
+    <button id="nextDayBtn" class="nav-btn" title="다음 날">›</button>
+  </div>
+  <div class="realtime-status">
+    <span id="realtimeDot" class="rt-dot" aria-hidden="true"></span>
+    <span id="realtimeText">연결 중...</span>
+  </div>
+</header>
+
+<main class="app-main">
+  <section class="legend">
+    <span class="legend-item"><span class="chip chip-empty"></span> 예약 가능</span>
+    <span class="legend-item"><span class="chip chip-confirmed"></span> 확정 예약</span>
+    <span class="legend-item"><span class="chip chip-cancelled"></span> 취소됨 (재예약 가능)</span>
+  </section>
+
+  <section id="gridWrap" class="grid-wrap">
+    <div id="loadingIndicator" class="loading">불러오는 중...</div>
+    <table id="scheduleGrid" class="schedule-grid" hidden>
+      <thead>
+        <tr id="gridHeadRow">
+          <th class="time-col-head">시간</th>
+        </tr>
+      </thead>
+      <tbody id="gridBody">
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<!-- 회의실 정보 툴팁/패널 -->
+<div id="roomInfoPopover" class="popover" hidden></div>
+
+<!-- 예약 등록 모달 -->
+<div id="createModal" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal-header">
+      <h2 id="createModalTitle">회의실 예약</h2>
+      <button class="modal-close" data-close="createModal" aria-label="닫기">×</button>
+    </div>
+    <form id="createForm" class="modal-body">
+      <div class="form-row">
+        <label>회의실</label>
+        <div id="createRoomName" class="static-field"></div>
+      </div>
+      <div class="form-row">
+        <label>날짜</label>
+        <div id="createDateText" class="static-field"></div>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label for="startTimeInput">시작 시간</label>
+          <select id="startTimeInput" required></select>
+        </div>
+        <div>
+          <label for="endTimeInput">종료 시간</label>
+          <select id="endTimeInput" required></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="reserverNameInput">예약자</label>
+        <input type="text" id="reserverNameInput" placeholder="이름을 입력하세요" required maxlength="50" />
+      </div>
+      <div class="form-row">
+        <label for="departmentInput">부서</label>
+        <input type="text" id="departmentInput" placeholder="부서명을 입력하세요" required maxlength="50" />
+      </div>
+      <div class="form-row">
+        <label for="titleInput">회의 제목</label>
+        <input type="text" id="titleInput" placeholder="회의 제목을 입력하세요" required maxlength="100" />
+      </div>
+      <div id="createErrorMsg" class="error-msg" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="createModal">취소</button>
+        <button type="submit" class="btn btn-primary" id="createSubmitBtn">예약하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 예약 상세 모달 -->
+<div id="detailModal" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-header">
+      <h2 id="detailModalTitle">예약 상세</h2>
+      <button class="modal-close" data-close="detailModal" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <dl class="detail-list">
+        <dt>예약번호</dt><dd id="detailCode"></dd>
+        <dt>회의실</dt><dd id="detailRoom"></dd>
+        <dt>날짜</dt><dd id="detailDate"></dd>
+        <dt>시간</dt><dd id="detailTime"></dd>
+        <dt>예약자</dt><dd id="detailReserver"></dd>
+        <dt>부서</dt><dd id="detailDepartment"></dd>
+        <dt>회의 제목</dt><dd id="detailTitle"></dd>
+        <dt>상태</dt><dd id="detailStatus"></dd>
+      </dl>
+      <div id="detailErrorMsg" class="error-msg" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="detailModal">닫기</button>
+        <button type="button" class="btn btn-danger" id="cancelReservationBtn">예약 취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
